@@ -13,18 +13,25 @@ from typing import Callable, Optional
 from torch.utils.data import DataLoader
 
 from composer.core import Callback, State
-from composer.datasets.in_context_learning_evaluation import (InContextLearningCodeEvalDataset,
-                                                              InContextLearningLMTaskDataset,
-                                                              InContextLearningMultipleChoiceTaskDataset,
-                                                              InContextLearningQATaskDataset,
-                                                              InContextLearningSchemaTaskDataset)
 from composer.loggers import Logger
 from composer.loggers.console_logger import ConsoleLogger
 from composer.utils import MissingConditionalImportError, dist, maybe_create_object_store_from_uri, parse_uri
 
-ICLDatasetTypes = (InContextLearningLMTaskDataset, InContextLearningQATaskDataset,
-                   InContextLearningMultipleChoiceTaskDataset, InContextLearningSchemaTaskDataset,
-                   InContextLearningCodeEvalDataset)
+
+def _get_icl_dataset_types():
+    """Lazily import the ICL dataset classes.
+
+    These classes require the optional ``nlp`` extra, so importing them at module scope would make
+    ``composer.callbacks`` (and therefore ``composer``) require that extra just to be imported.
+    """
+    from composer.datasets.in_context_learning_evaluation import (InContextLearningCodeEvalDataset,
+                                                                  InContextLearningLMTaskDataset,
+                                                                  InContextLearningMultipleChoiceTaskDataset,
+                                                                  InContextLearningQATaskDataset,
+                                                                  InContextLearningSchemaTaskDataset)
+    return (InContextLearningLMTaskDataset, InContextLearningQATaskDataset,
+            InContextLearningMultipleChoiceTaskDataset, InContextLearningSchemaTaskDataset,
+            InContextLearningCodeEvalDataset)
 
 
 def _write(destination_path, src_file):
@@ -123,8 +130,9 @@ class EvalOutputLogging(Callback):
         # during each eval, only a single dataloader/benchmark will be active
         assert state.dataloader is not None
         assert isinstance(state.dataloader, DataLoader)
-        if hasattr(state.dataloader, 'dataset') and isinstance(state.dataloader.dataset, ICLDatasetTypes):
-            assert isinstance(state.dataloader.dataset, ICLDatasetTypes)
+        icl_dataset_types = _get_icl_dataset_types()
+        if hasattr(state.dataloader, 'dataset') and isinstance(state.dataloader.dataset, icl_dataset_types):
+            assert isinstance(state.dataloader.dataset, icl_dataset_types)
             if hasattr(state.dataloader.dataset, 'tokenizer'):
                 tokenizer = state.dataloader.dataset.tokenizer
                 benchmark = state.dataloader_label
