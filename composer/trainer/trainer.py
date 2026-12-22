@@ -34,7 +34,13 @@ from torch.nn.parallel import DistributedDataParallel
 from torch.utils.data import DataLoader, DistributedSampler
 from torchmetrics import Metric
 
-from composer.callbacks import CheckpointSaver, OptimizerMonitor
+def CheckpointSaver(*args, **kwargs):
+    from composer.callbacks import CheckpointSaver as _CheckpointSaver
+    return _CheckpointSaver(*args, **kwargs)
+
+def OptimizerMonitor(*args, **kwargs):
+    from composer.callbacks import OptimizerMonitor as _OptimizerMonitor
+    return _OptimizerMonitor(*args, **kwargs)
 from composer.core import (Algorithm, AlgorithmPass, Batch, BreakEpochException, Callback, DataSpec, Engine, Evaluator,
                            Event, Precision, PyTorchScheduler, State, Time, Timestamp, TimeUnit, TrainerMode,
                            ensure_data_spec, ensure_evaluator, ensure_time, get_precision_context,

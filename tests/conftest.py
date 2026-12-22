@@ -6,7 +6,15 @@ from typing import List, Optional
 
 import pytest
 
-from composer.utils import reproducibility
+
+class _LazyReproducibility:
+
+    def __getattr__(self, name):
+        from composer.utils import reproducibility
+        return getattr(reproducibility, name)
+
+
+reproducibility = _LazyReproducibility()
 
 # Allowed options for pytest.mark.world_size()
 # Important: when updating this list, make sure to also up ./.ci/test.sh
